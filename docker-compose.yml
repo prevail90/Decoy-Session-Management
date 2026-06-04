@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dsms
+      POSTGRES_PASSWORD: dsms
+      POSTGRES_DB: dsms
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://dsms:dsms@postgres:5432/dsms
+      JWT_SECRET: change-this-in-production
+      FIELD_ENCRYPTION_SECRET: change-this-field-secret
+      ANDROID_PROVIDER: docker-redroid
+      REDROID_IMAGE: redroid/redroid:13.0.0-latest
+      REDROID_PRIVILEGED: "true"
+      REDROID_PULL_IMAGE: "false"
+      REDROID_PUBLISH_ADB: "true"
+      REDROID_BOOT_WAIT_SECONDS: "120"
+      REDROID_BOOT_ARGS: androidboot.use_memfd=true androidboot.redroid_gpu_mode=guest androidboot.redroid_width=720 androidboot.redroid_height=1280 androidboot.redroid_dpi=320
+      SCRCPY_WEBRTC_GATEWAY_URL: ""
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - postgres
+      - redis
+      - minio
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      VITE_API_BASE: http://localhost:8000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  minio_data:

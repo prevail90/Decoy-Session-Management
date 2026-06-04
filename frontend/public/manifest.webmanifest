@@ -1,0 +1,16 @@
+{
+  "name": "Decoy Session Management System",
+  "short_name": "DSMS",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f8f8",
+  "theme_color": "#0f2830",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+
