@@ -644,7 +644,7 @@ function AndroidPanel({ caseRecord, persona, session, busy, onStart, onStop, onD
         <AndroidScreen session={session} />
         <div>
           <h3>{running ? "Session active" : "No running session"}</h3>
-          <p>{session?.provider_session_id || "Start a disposable container linked to the selected case."}</p>
+          <p>{session?.container_name || "Start a disposable container linked to the selected case."}</p>
           <dl>
             <div><dt>Case</dt><dd>{caseRecord?.case_number || "--"}</dd></div>
             <div><dt>Persona</dt><dd>{persona?.alias || "--"}</dd></div>
